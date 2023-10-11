@@ -19,3 +19,8 @@ A combination of these two before running the firedrake script should prevent th
 export MPLCONFIGDIR=${PBS_JOBFS}/MPL_DIR
 mpiexec --map-by ppr:1:node -np $PBS_NNODES  python3 -c "import matplotlib.pyplot as plt"
 ```
+
+It may simply be sufficient to run the following on a login node, and then ensure `export MPLCONFIGDIR=$HOME/.config/matplotlib` is set in your job script:
+```
+MPLCONFIGDIR=$HOME/.config/matplotlib python3 -c "import matplotlib.pyplot"
+```
