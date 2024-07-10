@@ -8,5 +8,5 @@ After pushing the updated citation file to a new branch, copy the APA and Bibtex
 
 # Updating citation info on the website
 There are two locations that need to be updated to get citations to appear on the [publications](https://gadopt.org/publications/) page. 
-* Update the all.bib file on [BibBase](https://bibbase.org/) (user: wscott password: G@d0pt!). This should automatically render in the section 'Journal papers and conference proceedings about G-ADOPT' with the intention this is for any papers related to the wider project. 
+* Update the all.bib file on [BibBase](https://bibbase.org/) (see Rhodri for access!). This should automatically render in the section 'Journal papers and conference proceedings about G-ADOPT' with the intention this is for any papers related to the wider project. 
 * Edit gadopt.bib on the website repo (https://github.com/g-adopt/g-adopt.github.io). Ideally this should have the same information as the readme file on the github repository (i.e. the up to date software citation, Davies et al. 2022 and Ghelickhkan et al. 2024 - see above!)
