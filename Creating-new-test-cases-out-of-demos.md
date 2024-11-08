@@ -96,3 +96,45 @@ Adding the test to the `$(mc_test_names)` array in `makefile.cases.inc` is still
 ```
 mc_test_names := base_case 2d_compressible_ALA ... new_test
 ```
+### Adding tests for a new demo category
+In addition to the above, if a new demo category is being added for testing, a few more changes to the test setup are required. First, the makefile system needs to know what the new category is and where to find it. To do this, add a new section for it in `makefile.cases.inc`:
+```
+new_cat_test_names := new_test
+new_cat_demo_names := new_test
+new_cat_dir := new_category
+new_cat_demos := $(addprefix $(new_cat_dir)/,$(new_cat_demo_names))
+new_cat_cases := $(addprefix $(new_cat_dir)/,$(new_cat_test_names))
+```
+And add `new_cat_test_names` and `new_cat_demo_names` to the `$(all_cases)` array:
+```
+all_cases := $(sort $(mc_demos) $(mc_cases) ... $(new_cat_demos) $(new_cat_tests))
+```
+Next, in `demos/Makefile` add `$(new_cat_cases)` and `$(new_cat_dir)` to the `.PHONY` target, and `$(new_cat_cases)` to the `all` target:
+```
+include makefile.cases.inc
+
+.PHONY: all convert_demos clean generate $(mc_cases) ... $(new_cat_cases) $(mc_dir) ... $(new_cat_dir)
+
+all: $(mc_cases) $(mm_cases) $(gia_cases) $(extra_cases)
+```
+Next, a Makefile needs to be added to the `demos/new_category` directory. If all of the tests follow the standard layout above, then the following make file, which can be copied from existing category directories, can be used. The only changes required are the `cases` variable on line 2 and the test directory on the final line:
+```
+include ../makefile.cases.inc
+cases := $(notdir $(new_cat_cases))
+
+.PHONY: all $(cases)
+
+all: $(cases)
+
+$(cases):
+	$(MAKE) -C $@ $(MAKECMDGOALS)
+
+clean:
+	@$(foreach case, $(cases), \
+		$(MAKE) -C $(case) $(MAKECMDGOALS); \
+	)
+
+check:
+	python -m pytest ../test_all.py -k $(new_cat_dir)
+```
+If the tests are not in a standard layout, it is recommended to use `pytest` ability to traverse subdirectories rather than `make`. If every case has its own custom tests, then simply having `make check` run `python -m pytest` should be sufficient. If the category contains a mixture of cases with standard tests and custom tests a `pytest` command that runs all appropriate tests may be more difficult to construct.
