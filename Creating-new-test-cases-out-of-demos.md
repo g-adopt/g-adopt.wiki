@@ -22,7 +22,6 @@ all: params.log
 
 current_dir := $(notdir $(patsubst %/,%,$(CURDIR)))
 test_class := $(notdir $(patsubst %/,%,$(dir $(CURDIR))))
-ncpus := 4
 
 params.log: new_test.py
 	echo "running $<" >&2
