@@ -5,19 +5,19 @@ The following page is a guide to turning an existing demo case into a test case 
 ### Simplest case - creating a new test in an existing directory
 
 In order to have your test run as part of the GitHub CI, it must contain an entry in `makefiles.cases.inc` under its corresponding demo category. For instance, a to add new test named `new_test` in the `mantle_convection` category add `new_test` to the end of the line starting with `mc_test_names`:
-```
+```make
 mc_test_names := base_case 2d_compressible_ALA ... new_test
 ```
-An ideally formatted test will contain a `.py` file with the same name as the directory containing it, and will write data to a file named `params.log` using the in-built `ParameterLog` class. If this is the case, add the test name (containing its demo category directory) to the `cases` dict in `test_all.py`, along with any extra parameters to check:
-```
+An ideally formatted test will contain a `.py` file with the same name as the directory containing it, and will write data to a file named `params.log` using the in-built `ParameterLog` class. If this is the case, add the test name (containing its demo category directory) to the `cases` dict in `test_all.py`, along with any extra parameters to check other than the default RMS velocity `u_rms`:
+```python
 cases = {
     ...
     f"{mc_path}/new_test": {"extra_checks": ["new_param"]},
     ...
 }
 ```
-Once this is complete, `generate_expected.py mantle_convection/new_test` can be used to create the expected output that the CI system will check against. Add that to the repository, finally create a makefile in the new test directory allowing the test to be run independently of the CI system. The makefile for `mantle_convection/new_test` should look like this:
-```
+Once this is complete, `generate_expected.py mantle_convection/new_test` can be used to create the expected output that the CI system will check against. This will create a file called `expected.pkl` in your test directory. Add that to the repository, finally create a Makefile in the new test directory allowing the test to be run independently of the CI system. The Makefile for `mantle_convection/new_test` should look like this:
+```make
 all: params.log
 
 current_dir := $(notdir $(patsubst %/,%,$(CURDIR)))
@@ -34,7 +34,7 @@ clean:
 check: params.log
 	python3 -m pytest ../../test_all.py -k $(test_class)/$(current_dir)
 ```
-Note that most existing tests have a makefile that matches this structure, meaning all that is required would be to copy an existing makefile and modify the file name after the colon on line 5 and the test category after `tsp -L` on line 7. Once this is complete, the directory structure for the new/modified files should look like this.
+Note that most existing tests have a Makefile that matches this structure, meaning all that is required would be to copy an existing Makefile and modify the file name after the colon on line 5 and the test category after `tsp -L` on line 7. Once this is complete, the directory structure for the new/modified files should look like this.
 ```
 demos/
 |-- Makefile
@@ -46,10 +46,10 @@ demos/
 |       `-- expected.pkl
 `-- test_all.py
 ```
-Note that the makefile in the `mantle_convection` directory does not need to be modified, it will pick up the changes from the other modifications.
+Note that the Makefile in the `mantle_convection` directory does not need to be modified, it will pick up the changes from the other modifications.
 
 ### Non-standard layouts
-In some cases, e.g. adjoint tests with forward and inverse tests, the generic `test_all.py` entry and `makefile` shown above will not work. To have a case like this included correctly in the GitHub CI, a custom test will need to be included in the test directory:
+In some cases, e.g. adjoint tests with forward and inverse tests, the generic `test_all.py` entry and `Makefile` shown above will not work. To have a case like this included correctly in the GitHub CI, a custom test will need to be included in the test directory:
 ```
 |-- mantle_convection
 |   `-- new_test
@@ -59,7 +59,7 @@ In some cases, e.g. adjoint tests with forward and inverse tests, the generic `t
 |       `-- test_new_test.py
 ```
 This test needs to contain at least one function with a name starting with `test_` that contains at least one `assert` such that `pytest` will report failure correctly. Ideally, tests would be able to be reused and marked with the `@pytest.mark.parameterize` decorator such that `pytest` can create one test for each case tested within the directory.
-```
+```python
 import pytest
 from pathlib import Path
 
@@ -73,8 +73,8 @@ def test_new_test(name, tolerance):
     assert functional_values[-1] < functional_tolerance
 
 ```
-The makefile included within the test directory must enforce the order in which the individual tests need to run, and must ensure the correct pytest test is run after the tests have completed.
-```
+The Makefile included within the test directory must enforce the order in which the individual tests need to run. The `check` target must ensure the correct pytest test is run after the tests have completed.
+```make
 all: new_test_adjoint_out.txt
 
 new_test_adjoint_out.txt: new_test_adjoint.py new_test_demo_checkpoint.h5
@@ -88,16 +88,16 @@ new_test_demo_checkpoint.h5: new_test_forward.py
 clean:
 	rm -rf *.h5 *.pvd solutions solution visualisation_vtk optimisation_checkpoint
 
-check:
+check: new_test_adjoint_out.txt
         python3 -m pytest test_new_test.py
 ```
 Adding the test to the `$(mc_test_names)` array in `makefile.cases.inc` is still required:
-```
+```make
 mc_test_names := base_case 2d_compressible_ALA ... new_test
 ```
 ### Adding tests for a new demo category
-In addition to the above, if a new demo category is being added for testing, a few more changes to the test setup are required. First, the makefile system needs to know what the new category is and where to find it. To do this, add a new section for it in `makefile.cases.inc`:
-```
+In addition to the above, if a new demo category is being added for testing, a few more changes to the test setup are required. First, the Makefile system needs to know what the new category is and where to find it. To do this, add a new section for it in `makefile.cases.inc`:
+```make
 new_cat_test_names := new_test
 new_cat_demo_names := new_test
 new_cat_dir := new_category
@@ -116,8 +116,8 @@ include makefile.cases.inc
 
 all: $(mc_cases) $(mm_cases) $(gia_cases) $(extra_cases)
 ```
-Next, a Makefile needs to be added to the `demos/new_category` directory. If all of the tests follow the standard layout above, then the following make file, which can be copied from existing category directories, can be used. The only changes required are the `cases` variable on line 2 and the test directory on the final line:
-```
+Next, a Makefile needs to be added to the `demos/new_category` directory. If all of the tests follow the standard layout above, then the following Makefile, which can be copied from existing category directories, can be used. The only changes required are the `cases` variable on line 2 and the test directory on the final line:
+```make
 include ../makefile.cases.inc
 cases := $(notdir $(new_cat_cases))
 
