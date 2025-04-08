@@ -18,23 +18,24 @@ cases = {
 ```
 Once this is complete, `generate_expected.py mantle_convection/new_test` can be used to create the expected output that the CI system will check against. This will create a file called `expected.pkl` in your test directory. Add that to the repository, finally create a Makefile in the new test directory allowing the test to be run independently of the CI system. The Makefile for `mantle_convection/new_test` should look like this:
 ```make
+include ../../../rules.mk
+
+.PHONY: all clean check
+
 all: params.log
 
-current_dir := $(notdir $(patsubst %/,%,$(CURDIR)))
-test_class := $(notdir $(patsubst %/,%,$(dir $(CURDIR))))
-
-params.log: new_test.py
-	echo "running $<" >&2
-	/usr/bin/time --format="$@ finished in %E" tsp -L mantle_convection -f python3 $<
+params.log : category := mantle_convection
+params.log: base_case.py
+	$(run-python)
 
 clean:
 	rm -f *.pvd *.vtu *.pvtu *.h5 params.log
 	rm -rf output
 
 check: params.log
-	python3 -m pytest ../../test_all.py -k $(test_class)/$(current_dir)
+	python3 -m pytest $(CURDIR)/../../test_all.py -k $(test_class)/$(current_dir)
 ```
-Note that most existing tests have a Makefile that matches this structure, meaning all that is required would be to copy an existing Makefile and modify the file name after the colon on line 5 and the test category after `tsp -L` on line 7. Once this is complete, the directory structure for the new/modified files should look like this.
+Note that most existing tests have a Makefile that closely matches this structure. The Makefile from e.g. `base_case` can be copied into the `new_test` directory and only the name of the file on line 7 will need to be modified. The `rules.mk` file in the top-directory of G-ADOPT defines the `run-python` macro, which handles the necessary setup for Github Actions CI (launching under task-spooler and reporting timing) automatically. Once this is complete, the directory structure for the new/modified files should look like this.
 ```
 demos/
 |-- Makefile
@@ -75,21 +76,27 @@ def test_new_test(name, tolerance):
 ```
 The Makefile included within the test directory must enforce the order in which the individual tests need to run. The `check` target must ensure the correct pytest test is run after the tests have completed.
 ```make
+include ../../../rules.mk
+
+.PHONY: all clean check
+
 all: new_test_adjoint_out.txt
 
+new_test_adjoint_out.txt : category := mantle_convection
 new_test_adjoint_out.txt: new_test_adjoint.py new_test_demo_checkpoint.h5
-	echo "running $<" >&2
-	/usr/bin/time --format="$@ finished in %E" tsp -L mantle_convection -f python3 $<
+	$(run-python)
 
+new_test_demo_checkpoint.h5 : category := mantle_convection
+new_test_demo_checkpoint.h5: ncpus := 2
 new_test_demo_checkpoint.h5: new_test_forward.py
-	echo "running $<" >&2
-	/usr/bin/time --format="$@ finished in %E" tsp -L mantle_convection -f python3 $<
+	$(run-python)
 
 clean:
-	rm -rf *.h5 *.pvd solutions solution visualisation_vtk optimisation_checkpoint
+	rm -rf new_test_adjoint.txt *.h5 *.pvd solutions solution visualisation_vtk optimisation_checkpoint
 
-check: new_test_adjoint_out.txt
-        python3 -m pytest test_new_test.py
+check: new_test_adjoint.txt
+	python3 -m pytest
+
 ```
 Adding the test to the `$(mc_test_names)` array in `makefile.cases.inc` is still required:
 ```make
@@ -121,7 +128,7 @@ Next, a Makefile needs to be added to the `demos/new_category` directory. If all
 include ../makefile.cases.inc
 cases := $(notdir $(new_cat_cases))
 
-.PHONY: all $(cases)
+.PHONY: all $(cases) clean check
 
 all: $(cases)
 
@@ -133,7 +140,7 @@ clean:
 		$(MAKE) -C $(case) $(MAKECMDGOALS); \
 	)
 
-check:
-	python -m pytest ../test_all.py -k $(new_cat_dir)
+check: $(cases)
+	python -m pytest $(CURDIR)/../test_all.py -k $(new_cat_dir)
 ```
 If the tests are not in a standard layout, it is recommended to use `pytest` ability to traverse subdirectories rather than `make`. If every case has its own custom tests, then simply having `make check` run `python -m pytest` should be sufficient. If the category contains a mixture of cases with standard tests and custom tests a `pytest` command that runs all appropriate tests may be more difficult to construct.
