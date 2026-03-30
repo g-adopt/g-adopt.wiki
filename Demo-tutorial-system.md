@@ -18,3 +18,5 @@ When writing demos, plotting cells should be tagged with `active-ipynb`. This ca
 plt.plot(...)
 # -
 ```
+
+See the [[writing tutorials|Writing-tutorials]] page for more information about the formatting of demos.
