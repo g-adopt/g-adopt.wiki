@@ -8,7 +8,7 @@
 - [[Common Issues]]
 
 **Meeting minutes**
-- [[G‐ADOPT meetings]]
+- [[G-ADOPT meetings]]
 - [[2026-04-01]]
 - [[2026-03-25]]
 - [[2026-03-18]]
