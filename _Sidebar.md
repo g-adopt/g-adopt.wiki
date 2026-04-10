@@ -1,6 +1,7 @@
 [[Home]]
 
 **Developer guides**
+- [[Development and release policy]]
 - [[Demo tutorial system]]
 - [[Writing tutorials]]
 - [[Creating new test cases out of demos]]
