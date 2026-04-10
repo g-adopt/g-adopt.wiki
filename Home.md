@@ -6,6 +6,7 @@ For user-facing documentation and tutorials, see [gadopt.org](https://gadopt.org
 
 | Page | What it covers |
 |------|---------------|
+| [[Development and release policy]] | Which branch to work in and how G-ADOPT and Firedrake releases are related |
 | [[Demo tutorial system]] | How demos become tests and tutorials on the website, CI workflows, `meta.py` |
 | [[Writing tutorials]] | Jupytext formatting, cell tags (`active-ipynb`, `exercise`, `skip-execution`) |
 | [[Creating new test cases out of demos]] | Adding demos to `test_all.py`, writing `meta.py`, running locally with `doit` |
