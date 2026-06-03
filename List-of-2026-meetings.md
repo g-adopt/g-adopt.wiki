@@ -1,9 +1,10 @@
-Summary of g-adopt meetings
+# List of 2026 meetings
 
 # Upcoming Meetings
 
 
 # Past meetings
+- [[2026-06-03]]
 - [[2026-05-20]]
 - [[2026-05-13]]
 - [[2026-04-15]]

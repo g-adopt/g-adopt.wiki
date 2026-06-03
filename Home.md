@@ -15,7 +15,7 @@ For user-facing documentation and tutorials, see [gadopt.org](https://gadopt.org
 
 ## Meeting minutes
 
-We meet weekly. See [[G-ADOPT meetings]] for the full list.
+We meet weekly. See [[List of 2026 meetings]] for the full list.
 - [[2026-05-13]]
 - [[2026-04-15]]
 - [[2026-04-08]]
