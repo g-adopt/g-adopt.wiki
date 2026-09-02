@@ -16,9 +16,9 @@ For user-facing documentation and tutorials, see [gadopt.org](https://gadopt.org
 ## Meeting minutes
 
 We meet weekly. See [[List of 2026 meetings]] for the full list.
+- [[2026-09-02]]
+- [[2026-08-26]]
+- [[2026-08-12]]
+- [[2026-08-05]]
+- [[2026-07-29]]
 - [[2026-07-01]]
-- [[2026-06-24]]
-- [[2026-06-17]]
-- [[2026-06-10]]
-- [[2026-06-03]]
-- [[2026-05-20]]
