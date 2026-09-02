@@ -4,6 +4,7 @@
 - G-ADOPT hackathon, tentatively 2026-09-18 (progress report)
 
 # Past meetings
+- [[2026-09-02]]
 - [[2026-08-26]]
 - [[2026-08-12]]
 - [[2026-08-05]]
