@@ -1,6 +1,7 @@
 # List of 2026 meetings
 
 # Upcoming Meetings
+- [[2026-09-09]] (agenda open)
 - G-ADOPT hackathon, tentatively 2026-09-18 (progress report)
 
 # Past meetings

@@ -10,3 +10,4 @@
 
 **Meeting minutes**
 - [[List of 2026 meetings]]
+- [[2026-09-09]] (next agenda)
