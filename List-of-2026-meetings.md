@@ -4,6 +4,7 @@
 - G-ADOPT hackathon/sprint, 2026-09-18 (progress report)
 
 # Past meetings
+- [[2026-12-09]]
 - [[2026-09-09]]
 - [[2026-09-02]]
 - [[2026-08-26]]
